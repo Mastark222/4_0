@@ -1,24 +1,45 @@
 public class Student {
 
-  private String Name;
-  private int Age;
+    private String name;
+    private int age;
+    private String birthDate;
 
-  public Student(String name, int age) {
-    Name = name;
-    Age = age;
-  }
+    public Student(String name, int age, String birthDate) {
+        this.name = name;
+        this.age = age;
+        this.birthDate = birthDate;
+    }
 
-  public String GetName() {return Name;}
-  public int GetAge() {return Age;}
+    public String getName() {
+        return name;
+    }
 
-  public String ToString() {
-    return Name + " " + Integer.toString(Age);
-  }
+    public int getAge() {
+        return age;
+    }
 
-  public static Student Parse(String str) {
-    String[] data = str.split(" ");
-    if(data.length != 2) 
-      return new Student("Parse Error", -1);
-    return new Student(data[0], Integer.parseInt(data[1]));
-  }
+    public String getBirthDate() {
+        return birthDate;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    public String toString() {
+        return name + " " + age + " " + birthDate;
+    }
+
+    public static Student parse(String line) {
+        String[] data = line.split(" ");
+        if (data.length != 4) {
+            return new Student("Parse_Error", -1, "N/A");
+        }
+
+        return new Student(
+                data[0] + " " + data[1],
+                Integer.parseInt(data[2]),
+                data[3]
+        );
+    }
 }

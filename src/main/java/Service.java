@@ -1,36 +1,81 @@
-import java.util.Collection;
+import java.io.*;
 import java.util.ArrayList;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.util.List;
+
 public class Service {
 
-  public void addStudent(Student student) throws IOException {
-    var f = new FileWriter("db.txt", true);
-    var b = new BufferedWriter(f);
-    b.append(student.ToString());
-    b.newLine();
-    b.close();
-  }
+    private String fileName = "db.txt";
 
-  public Collection<Student> getStudents() throws IOException {
-    var ret = new ArrayList<Student>();
-    var f = new FileReader("db.txt");
-    var reader = new BufferedReader(f);
-    String line = "";
-    while (true) {
-      line = reader.readLine();
-      if(line == null)
-        break;
-      ret.add(Student.Parse(line));
+    public void addStudent(Student student) throws IOException {
+        BufferedWriter bw = null;
+        try {
+            bw = new BufferedWriter(new FileWriter(fileName, true));
+            bw.write(student.toString());
+            bw.newLine();
+        } finally {
+            if (bw != null) bw.close();
+        }
     }
-    reader.close();
-    return ret;
-  }
 
-  public Student findStudentByName(String name) {
-    return null;
-  }
+    public List<Student> getStudents() throws IOException {
+        List<Student> students = new ArrayList<Student>();
+        BufferedReader br = null;
+
+        try {
+            br = new BufferedReader(new FileReader(fileName));
+            String line;
+            while ((line = br.readLine()) != null) {
+                students.add(Student.parse(line));
+            }
+        } finally {
+            if (br != null) br.close();
+        }
+
+        return students;
+    }
+
+    public Student findStudentByName(String name) throws IOException {
+        List<Student> students = getStudents();
+        for (Student s : students) {
+            if (s.getName().equalsIgnoreCase(name)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    public void removeStudent(String name) throws IOException {
+        List<Student> students = getStudents();
+        BufferedWriter bw = null;
+
+        try {
+            bw = new BufferedWriter(new FileWriter(fileName));
+            for (Student s : students) {
+                if (!s.getName().equalsIgnoreCase(name)) {
+                    bw.write(s.toString());
+                    bw.newLine();
+                }
+            }
+        } finally {
+            if (bw != null) bw.close();
+        }
+    }
+
+    public void updateStudentAge(String name, int newAge) throws IOException {
+        List<Student> students = getStudents();
+        BufferedWriter bw = null;
+
+        try {
+            bw = new BufferedWriter(new FileWriter(fileName));
+            for (Student s : students) {
+                if (s.getName().equalsIgnoreCase(name)) {
+                    s.setAge(newAge);
+                }
+                bw.write(s.toString());
+                bw.newLine();
+            }
+        } finally {
+            if (bw != null) bw.close();
+        }
+    }
 }
